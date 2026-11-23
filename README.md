@@ -20,8 +20,8 @@ docs/
     enunciado.pdf
     README.md
 src/
-    main/java/es/uclm/esi/iso2/testing/p2/
-    test/java/es/uclm/esi/iso2/testing/p2/
+    main/java/becas/
+    test/java/becas/
 ```
 
 Los archivos `.gitkeep` conservan las carpetas vacías en Git. Las futuras clases deben usar paquetes con nombre, agrupados por responsabilidad.
