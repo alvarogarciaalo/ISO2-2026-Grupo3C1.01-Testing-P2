@@ -79,4 +79,4 @@ Usar una rama específica para el programa (por ejemplo, `develop`) y una rama `
 - [Decisiones](DECISIONS.md).
 - [Repositorio principal del equipo](https://github.com/ivanmc28/ISO26-ISO2-3C1.01).
 
-Pendiente: compartir con el equipo y el profesor, y crear/enlazar las wikis y la sección «Parte Testing» del repositorio principal.
+La sección «Parte Testing» de la wiki del repositorio principal ya enlaza este repositorio. Pendiente: compartir el repositorio con todo el equipo y con el profesor de prácticas, y enlazar las wikis de cada pareja.
