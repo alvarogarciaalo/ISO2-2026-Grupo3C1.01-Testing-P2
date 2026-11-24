@@ -2,7 +2,30 @@
 
 Problema 2: **becas**. Grupo **3C1.01**, curso 2026/27.
 
-Base del segundo trabajo teórico y de las prácticas de testing. La implementación del problema y sus tests están pendientes.
+Base del segundo trabajo teórico y de las prácticas de testing. **Paso 1 (implementación del programa) hecho por la Pareja 2**; el diseño de casos de prueba y los tests JUnit están pendientes.
+
+## Implementación (Paso 1)
+
+Programa que determina qué becas se le pueden ofrecer a un estudiante según su nota media, renta familiar, distancia al campus, grado de discapacidad y número de hermanos.
+
+| Clase | Responsabilidad |
+| --- | --- |
+| `Estudiante` | Datos del estudiante: inmutable y validado en el constructor (lanza `DatosEstudianteInvalidosException`). |
+| `TipoBeca` | Las cuatro becas: Excelencia, Residencia, Familia Numerosa e Inclusión. |
+| `ReglaBeca` / `Reglas` | Una regla por beca, con los umbrales del enunciado. |
+| `ServicioBecas` | `becasOfrecidas(Estudiante)` evalúa todas las reglas y devuelve todas las becas que cumple (lista vacía = sin beca). |
+| `Campo` / `DatosParciales` | Datos que se van conociendo en la consola; permiten preguntar solo lo necesario sin cambiar el resultado. |
+| `Main` | Interfaz por línea de comandos, separada de la lógica de dominio. |
+
+Ejecución: `mvn compile` y `java -cp target/classes becas.Main`.
+
+### Suposiciones (para el diseño de casos de prueba)
+
+- **Se ofrecen todas las becas que cumple el estudiante.** El enunciado habla de la beca que se le puede «ofrecer»: no hay prioridades entre becas y, si cumple varias, elige.
+- **Residencia:** «nota entre 6,5 y 8,4» se interpreta como 6,5 ≤ nota < 8,5, para que una nota como 8,45 no quede sin cubrir.
+- Todas las becas exigen nota media ≥ 5: con menos, no se ofrece ninguna.
+- **Márgenes válidos** (fuera de ellos se lanza `DatosEstudianteInvalidosException`, y la consola vuelve a pedir el dato): nota 0–10, renta 0–10.000.000 €, distancia 0–20.000 km, discapacidad 0–100 %, hermanos 0–30. Los topes de renta, distancia y hermanos son decisión del equipo para descartar valores absurdos.
+- La consola pregunta de más a menos restrictivo (nota, renta, discapacidad, hermanos, distancia) y se detiene en cuanto cada beca queda decidida.
 
 ## Requisitos
 
