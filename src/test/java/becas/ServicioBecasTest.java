@@ -7,15 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional; 
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+/**
+ * Implementación en JUnit 5 de los casos de prueba diseñados para el Problema 2 (Becas):
+ * Apartado 6 (Each Use), Apartado 8 (Cobertura de decisiones) y Apartado 9 (Cobertura MC/DC).
+ */
 class ServicioBecasTest {
+
     private ServicioBecas servicio;
 
     @BeforeEach
@@ -23,101 +30,114 @@ class ServicioBecasTest {
         servicio = new ServicioBecas();
     }
 
-    @DisplayName("Apartado 6 · Each Use (casos válidos EU-1 a EU-12)")
-    @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
-    @MethodSource("casosEachUseValidos")
-    void evaluaCadaValorValidoDeEachUse(String caso, double nota, double renta, double distancia,
-                                        int discapacidad, int hermanos, List<TipoBeca> esperado) {
-        // Preparar
-        Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
+    @Nested
+    @DisplayName("Apartado 6 · Conjunto Each Use (EU-1 a EU-12 y EX-1 a EX-15)")
+    class EachUseTests {
 
-        // Ejecutar
-        List<TipoBeca> resultado = servicio.becasOfrecidas(estudiante);
+        @DisplayName("Casos válidos EU-1 a EU-12")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosEachUseValidos")
+        void evaluaCadaValorValidoDeEachUse(String caso, double nota, double renta, double distancia,
+                                            int discapacidad, int hermanos, List<TipoBeca> esperado) {
+            Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
+            assertEquals(esperado, servicio.becasOfrecidas(estudiante));
+        }
 
-        // Comprobar
-        assertEquals(esperado, resultado);
-    }
+        @DisplayName("Entradas inválidas en el constructor EX-1 a EX-14")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosInvalidosConstructor")
+        void rechazaEntradasInvalidasEnElConstructor(String caso, double nota, double renta, double distancia,
+                                                     int discapacidad, int hermanos) {
+            assertThrows(DatosEstudianteInvalidosException.class,
+                    () -> new Estudiante(nota, renta, distancia, discapacidad, hermanos));
+        }
 
-    @DisplayName("Apartado 6 · Entradas inválidas en el constructor (EX-1 a EX-14)")
-    @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
-    @MethodSource("casosInvalidosConstructor")
-    void rechazaEntradasInvalidasEnElConstructor(String caso, double nota, double renta, double distancia,
-                                                 int discapacidad, int hermanos) {
-        // Ejecutar y comprobar
-        assertThrows(DatosEstudianteInvalidosException.class,
-                () -> new Estudiante(nota, renta, distancia, discapacidad, hermanos));
-    }
-
-    @Test
-    @DisplayName("Apartado 6 · EX-15: estudiante nulo lanza IllegalArgumentException")
-    void rechazaEstudianteNuloEnElServicio() {
-        // Ejecutar y comprobar
-        assertThrows(IllegalArgumentException.class, () -> servicio.becasOfrecidas(null));
-    }
-
-    @DisplayName("Apartado 8 · Cobertura de decisiones (DC-1 a DC-6)")
-    @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
-    @MethodSource("casosDecisionesValidas")
-    void cubreLasDecisionesDeConcesionDeBecas(String caso, double nota, double renta, double distancia,
-                                              int discapacidad, int hermanos, List<TipoBeca> esperado) {
-        // Preparar
-        Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
-
-        // Ejecutar
-        List<TipoBeca> resultado = servicio.becasOfrecidas(estudiante);
-
-        // Comprobar
-        assertEquals(esperado, resultado);
-    }
-
-    @DisplayName("Apartado 9 · Cobertura MC/DC consolidada (casos válidos)")
-    @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
-    @MethodSource("casosMCDCValidos")
-    void cubreLasCondicionesIndependientesValidasDeMCDC(String caso, double nota, double renta, double distancia,
-                                                       int discapacidad, int hermanos, List<TipoBeca> esperado) {
-        // Preparar
-        Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
-
-        // Ejecutar
-        List<TipoBeca> resultado = servicio.becasOfrecidas(estudiante);
-
-        // Comprobar
-        assertEquals(esperado, resultado);
-    }
-
-    @DisplayName("Apartado 9 · Cobertura MC/DC consolidada (entradas inválidas)")
-    @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
-    @MethodSource("casosMCDCInvalidos")
-    void cubreLasCondicionesIndependientesInvalidasDeMCDC(String caso, double nota, double renta, double distancia,
-                                                         int discapacidad, int hermanos) {
-        // Ejecutar y comprobar
-        assertThrows(DatosEstudianteInvalidosException.class,
-                () -> new Estudiante(nota, renta, distancia, discapacidad, hermanos));
-    }
-
-    @Test
-    @DisplayName("Apartado 9 · MX-NULL: estudiante nulo en MC/DC")
-    void rechazaEstudianteNuloEnMCDC() {
-        // Ejecutar y comprobar
-        assertThrows(IllegalArgumentException.class, () -> servicio.becasOfrecidas(null));
-    }
-
-    @Test
-    void rechazaReglasNulasAlConstruirElServicio() {
-        // Ejecutar y comprobar
-        assertThrows(IllegalArgumentException.class, () -> new ServicioBecas(null));
-    }
-
-    @Test
-    void exponeNombreYDescripcionEnCadaTipoDeBeca() {
-        // Comprobar
-        for (TipoBeca tipo : TipoBeca.values()) {
-            assertFalse(tipo.getNombre().isBlank());
-            assertFalse(tipo.getDescripcion().isBlank());
+        @Test
+        @DisplayName("EX-15: estudiante nulo lanza IllegalArgumentException")
+        void rechazaEstudianteNuloEnElServicio() {
+            assertThrows(IllegalArgumentException.class, () -> servicio.becasOfrecidas(null));
         }
     }
 
-    private static Stream<Arguments> casosEachUseValidos() {
+    @Nested
+    @DisplayName("Apartado 8 · Cobertura de decisiones (DC-1 a DC-12)")
+    class CoberturaDecisionesTests {
+
+        @DisplayName("Decisiones válidas DC-1 a DC-6")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosDecisionesValidas")
+        void cubreDecisionesValidas(String caso, double nota, double renta, double distancia,
+                                    int discapacidad, int hermanos, List<TipoBeca> esperado) {
+            Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
+            assertEquals(esperado, servicio.becasOfrecidas(estudiante));
+        }
+
+        @DisplayName("Decisiones de validación inválidas DC-7 a DC-11")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosDecisionesInvalidas")
+        void cubreDecisionesInvalidas(String caso, double nota, double renta, double distancia,
+                                      int discapacidad, int hermanos) {
+            assertThrows(DatosEstudianteInvalidosException.class,
+                    () -> new Estudiante(nota, renta, distancia, discapacidad, hermanos));
+        }
+
+        @Test
+        @DisplayName("DC-12: estudiante nulo cubre decisión NULO = V")
+        void cubreDecisionNulo() {
+            assertThrows(IllegalArgumentException.class, () -> servicio.becasOfrecidas(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("Apartado 9 · Cobertura MC/DC consolidada (32 casos)")
+    class CoberturaMcdcTests {
+
+        @DisplayName("Casos válidos MC/DC")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosMCDCValidos")
+        void cubreCondicionesIndependientesValidas(String caso, double nota, double renta, double distancia,
+                                                  int discapacidad, int hermanos, List<TipoBeca> esperado) {
+            Estudiante estudiante = new Estudiante(nota, renta, distancia, discapacidad, hermanos);
+            assertEquals(esperado, servicio.becasOfrecidas(estudiante));
+        }
+
+        @DisplayName("Entradas inválidas MC/DC")
+        @ParameterizedTest(name = "{0}: nota={1}, renta={2}, dist={3}, disc={4}, herm={5}")
+        @MethodSource("becas.ServicioBecasTest#casosMCDCInvalidos")
+        void cubreCondicionesIndependientesInvalidas(String caso, double nota, double renta, double distancia,
+                                                     int discapacidad, int hermanos) {
+            assertThrows(DatosEstudianteInvalidosException.class,
+                    () -> new Estudiante(nota, renta, distancia, discapacidad, hermanos));
+        }
+
+        @Test
+        @DisplayName("MX-NULL: estudiante nulo en MC/DC")
+        void rechazaEstudianteNuloEnMCDC() {
+            assertThrows(IllegalArgumentException.class, () -> servicio.becasOfrecidas(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("Pruebas unitarias adicionales de dominio y servicio")
+    class PruebasAdicionalesTests {
+
+        @Test
+        @DisplayName("Constructor de ServicioBecas rechaza lista de reglas nula")
+        void rechazaReglasNulasAlConstruirElServicio() {
+            assertThrows(IllegalArgumentException.class, () -> new ServicioBecas(null));
+        }
+
+        @Test
+        @DisplayName("Cada TipoBeca expone nombre y descripción no vacíos")
+        void exponeNombreYDescripcionEnCadaTipoDeBeca() {
+            for (TipoBeca tipo : TipoBeca.values()) {
+                assertFalse(tipo.getNombre().isBlank());
+                assertFalse(tipo.getDescripcion().isBlank());
+            }
+        }
+    }
+
+    static Stream<Arguments> casosEachUseValidos() {
         return Stream.of(
                 Arguments.of("EU-1", 0.0, 15000.0, 50.0, 15, 0, Collections.emptyList()),
                 Arguments.of("EU-2", 3.0, 29999.99, 25.0, 32, 30, Collections.emptyList()),
@@ -136,7 +156,7 @@ class ServicioBecasTest {
         );
     }
 
-    private static Stream<Arguments> casosInvalidosConstructor() {
+    static Stream<Arguments> casosInvalidosConstructor() {
         return Stream.of(
                 Arguments.of("EX-1", -0.01, 17500.0, 25.0, 15, 1),
                 Arguments.of("EX-2", 10.01, 17500.0, 25.0, 15, 1),
@@ -155,7 +175,7 @@ class ServicioBecasTest {
         );
     }
 
-    private static Stream<Arguments> casosDecisionesValidas() {
+    static Stream<Arguments> casosDecisionesValidas() {
         return Stream.of(
                 Arguments.of("DC-1", 3.0, 50000.0, 0.0, 0, 0, Collections.emptyList()),
                 Arguments.of("DC-2", 9.5, 25000.0, 0.0, 0, 0, List.of(TipoBeca.EXCELENCIA)),
@@ -167,7 +187,17 @@ class ServicioBecasTest {
         );
     }
 
-    private static Stream<Arguments> casosMCDCValidos() {
+    static Stream<Arguments> casosDecisionesInvalidas() {
+        return Stream.of(
+                Arguments.of("DC-7", Double.NaN, 17500.0, 25.0, 15, 1),
+                Arguments.of("DC-8", 7.5, -0.01, 25.0, 15, 1),
+                Arguments.of("DC-9", 7.5, 17500.0, 20000.01, 15, 1),
+                Arguments.of("DC-10", 7.5, 17500.0, 25.0, -1, 1),
+                Arguments.of("DC-11", 7.5, 17500.0, 25.0, 15, 31)
+        );
+    }
+
+    static Stream<Arguments> casosMCDCValidos() {
         return Stream.of(
                 Arguments.of("MN-1", 7.5, 17500.0, 25.0, 15, 1, Collections.emptyList()),
                 Arguments.of("ME-1", 9.5, 25000.0, 0.0, 0, 0, List.of(TipoBeca.EXCELENCIA)),
@@ -191,7 +221,7 @@ class ServicioBecasTest {
         );
     }
 
-    private static Stream<Arguments> casosMCDCInvalidos() {
+    static Stream<Arguments> casosMCDCInvalidos() {
         return Stream.of(
                 Arguments.of("MN-2", Double.NaN, 17500.0, 25.0, 15, 1),
                 Arguments.of("MN-3", -0.01, 17500.0, 25.0, 15, 1),
@@ -208,4 +238,51 @@ class ServicioBecasTest {
                 Arguments.of("MH-3", 7.5, 17500.0, 25.0, 15, 31)
         );
     }
-}
+@Test
+        @DisplayName("DatosParciales y Campo gestionan valores parciales y validaciones")
+        void pruebaDatosParcialesYCampo() {
+            DatosParciales vacio = new DatosParciales();
+            assertFalse(vacio.tiene(Campo.NOTA_MEDIA));
+            assertThrows(IllegalStateException.class, () -> vacio.valor(Campo.NOTA_MEDIA));
+
+            DatosParciales conNota = vacio.con(Campo.NOTA_MEDIA, 9.0);
+            assertEquals(9.0, conNota.valor(Campo.NOTA_MEDIA));
+            assertThrows(DatosEstudianteInvalidosException.class, () -> vacio.con(Campo.NOTA_MEDIA, 12.0));
+        }
+
+        @Test
+        @DisplayName("Evaluación anticipada y siguiente campo en ServicioBecas")
+        void pruebaEvaluacionAnticipadaYSiguienteCampo() {
+            DatosParciales datos = new DatosParciales();
+            assertEquals(Optional.of(Campo.NOTA_MEDIA), servicio.siguienteCampo(datos));
+
+            // Con nota 2.0 no puede obtener ninguna beca; se decide sin pedir más datos
+            datos = datos.con(Campo.NOTA_MEDIA, 2.0);
+            assertEquals(Optional.empty(), servicio.siguienteCampo(datos));
+            assertEquals(Optional.of(Collections.emptyList()), servicio.becasOfrecidasAnticipadas(datos));
+
+            // Con nota 9.0 aún depende de renta, discapacidad, hermanos o distancia
+            DatosParciales notaAlta = new DatosParciales().con(Campo.NOTA_MEDIA, 9.0);
+            assertEquals(Optional.of(Campo.RENTA), servicio.siguienteCampo(notaAlta));
+            assertEquals(Optional.empty(), servicio.becasOfrecidasAnticipadas(notaAlta));
+        }
+
+        @Test
+        @DisplayName("Main ejecuta el flujo completo por consola")
+        void pruebaFlujoMainPorConsola() {
+            java.io.InputStream entradaOriginal = System.in;
+            try {
+                // Simula entradas inválidas y luego datos válidos que deciden la beca
+                String simulacion = "abc\n15\n9,0\n10000\n0\n0\n";
+                System.setIn(new java.io.ByteArrayInputStream(simulacion.getBytes()));
+                Main.main(new String[0]);
+
+                // Simula fin de entrada prematuro
+                System.setIn(new java.io.ByteArrayInputStream(new byte[0]));
+                Main.main(new String[0]);
+            } finally {
+                System.setIn(entradaOriginal);
+            }
+        
+        }
+    }
